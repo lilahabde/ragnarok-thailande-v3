@@ -123,7 +123,8 @@
   var heroV = document.getElementById('heroVideo');
   if (heroV) { if (small) heroV.poster = 'assets/images/hero-poster-m.webp'; }
   var startHero = function () { setupVideo(heroV, small ? 'assets/video/hero-m.mp4' : 'assets/video/hero.mp4', true); };
-  if (document.readyState === 'complete') setTimeout(startHero, 300); else window.addEventListener('load', function () { setTimeout(startHero, 300); });
+  /* Démarre juste après le premier affichage (sans attendre la fin du chargement de la page) */
+  requestAnimationFrame(function () { setTimeout(startHero, 50); });
   var startMem = function () { setupVideo(document.getElementById('memVideo'), 'assets/video/memories.mp4', false); };
   if (document.readyState === 'complete') setTimeout(startMem, 1200); else window.addEventListener('load', function () { setTimeout(startMem, 1200); });
 
