@@ -150,6 +150,21 @@
     document.querySelectorAll('section').forEach(function (s) { pre.observe(s); });
   }
 
+  /* ---------- Parallaxe des fonds de section (léger, au défilement) ---------- */
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    var secs = [].slice.call(document.querySelectorAll('.sec')), ticking = false;
+    var para = function () {
+      ticking = false; var vh = window.innerHeight;
+      secs.forEach(function (s) {
+        var r = s.getBoundingClientRect(); if (r.bottom < -100 || r.top > vh + 100) return;
+        var p = (r.top + r.height / 2 - vh / 2) / vh;
+        s.style.setProperty('--py', (p * -60).toFixed(1) + 'px');
+      });
+    };
+    window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(para); } }, { passive: true });
+    para();
+  }
+
   /* ---------- Apparitions au défilement ---------- */
   var rvs = document.querySelectorAll('.rv');
   if ('IntersectionObserver' in window) {
