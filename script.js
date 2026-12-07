@@ -227,6 +227,40 @@
     if (document.readyState === 'complete') boot(); else window.addEventListener('load', boot);
   })();
 
+  /* ---------- Pages légales en fenêtre (popup) ----------
+     Le lien reste une vraie page si le script ne se charge pas. */
+  (function () {
+    var links = document.querySelectorAll('.flinks a'); if (!links.length || !window.fetch) return;
+    var dlg = document.createElement('dialog'); dlg.className = 'legal-pop';
+    dlg.innerHTML = '<button type="button" class="legal-x" aria-label="Close">×</button><div class="legal-body" tabindex="-1"></div>';
+    document.body.appendChild(dlg);
+    var body = dlg.querySelector('.legal-body'), cache = {};
+    function close() { dlg.classList.remove('show'); setTimeout(function () { if (dlg.open) dlg.close(); }, 220); }
+    dlg.querySelector('.legal-x').addEventListener('click', close);
+    dlg.addEventListener('click', function (e) { if (e.target === dlg) close(); });
+    dlg.addEventListener('cancel', function (e) { e.preventDefault(); close(); });
+    function show(html) {
+      body.innerHTML = html; body.scrollTop = 0;
+      if (!dlg.open) { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); }
+      requestAnimationFrame(function () { dlg.classList.add('show'); body.focus(); });
+    }
+    links.forEach(function (a) {
+      a.addEventListener('click', function (e) {
+        e.preventDefault();
+        var url = a.getAttribute('href').split('?')[0];
+        var pick = function (txt) {
+          var doc = new DOMParser().parseFromString(txt, 'text/html');
+          var part = doc.querySelector('main.doc .' + (lang === 'en' ? 'en' : 'id')) || doc.querySelector('main.doc');
+          return part ? part.innerHTML : '';
+        };
+        if (cache[url]) return show(pick(cache[url]));
+        fetch(url, { credentials: 'same-origin' }).then(function (r) { return r.text(); })
+          .then(function (t) { cache[url] = t; show(pick(t)); })
+          .catch(function () { location.href = a.href; });
+      });
+    });
+  })();
+
   /* ---------- Section finale : animation rejouée à chaque passage ----------
      Particules dorées, titre mot à mot, halo, reflet sur le bouton. */
   (function () {
